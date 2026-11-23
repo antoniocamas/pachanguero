@@ -24,6 +24,15 @@ export function useDebtPayments(
     [run, reload]
   );
 
+  const invite = useCallback(
+    (gameId: number, share: MemberKey, payerPlayerId: number) =>
+      run(async () => {
+        await api.invite(gameId, share, payerPlayerId);
+        await reload();
+      }),
+    [run, reload]
+  );
+
   /** Someone else answers for the share from now on. */
   const reassign = useCallback(
     (gameId: number, debtId: number, holderPlayerId: number) =>
@@ -34,5 +43,5 @@ export function useDebtPayments(
     [run, reload]
   );
 
-  return { busy, pay, reassign };
+  return { busy, pay, invite, reassign };
 }

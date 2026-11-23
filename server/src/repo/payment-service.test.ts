@@ -257,6 +257,23 @@ describe('PaymentService', () => {
       });
     });
 
+    it('invites the named guest: nobody owes the share, the host keeps theirs, the guest counts as paid', () => {
+      flow.paymentService.invite(gameId, { playerId: marta }, ana);
+
+      expect(flow.debts.totalsByHolder(flow.seasonId).get(ana)).toBe(400);
+      expect(outstanding()).toBe(800);
+      expect(participation(marta).paid_on).not.toBeNull();
+      expect(
+        flow.standings.standings(flow.seasonId).find(s => s.playerId === marta)
+      ).toMatchObject({ paidGames: 1 });
+      expect(flow.payments.list(gameId)[0]).toMatchObject({
+        method: 'invitacion',
+        amount_cents: 0,
+        holder_player_id: ana,
+      });
+      expectNoShareInBoth();
+    });
+
     it('settles everything the host holds in one go', () => {
       flow.paymentService.pay(gameId, {
         method: 'efectivo',
@@ -353,6 +370,59 @@ describe('PaymentService', () => {
 
       flow.paymentService.undo(gameId, payment.id);
       expect(flow.debts.totalsByHolder(flow.seasonId).get(dani)).toBe(800);
+    });
+
+    it('invites the plus-one: the host owes only their own share, and undo restores it', () => {
+      const share = { hostPlayerId: dani, ordinal: 1 };
+      const payment = flow.paymentService.invite(gameId, share, dani);
+
+      expect(flow.debts.totalsByHolder(flow.seasonId).get(dani)).toBe(400);
+      expect(payment).toMatchObject({
+        method: 'invitacion',
+        holder_player_id: dani,
+      });
+      expectNoShareInBoth();
+
+      flow.paymentService.undo(gameId, payment.id);
+      expect(flow.debts.totalsByHolder(flow.seasonId).get(dani)).toBe(800);
+    });
+  });
+
+  describe('an invitation', () => {
+    beforeEach(() => flow.played(gameId));
+
+    it('settles the share as a paid game and is undone as a debt', () => {
+      const payment = flow.paymentService.invite(
+        gameId,
+        { playerId: ana },
+        ana
+      );
+
+      expect(payment).toMatchObject({ amount_cents: 0, method: 'invitacion' });
+      expect(participation(ana).paid_cents).toBe(0);
+      expect(
+        flow.standings.standings(flow.seasonId).find(s => s.playerId === ana)
+      ).toMatchObject({ paidGames: 1, debtCents: 0 });
+
+      flow.paymentService.undo(gameId, payment.id);
+      expect(participation(ana).paid_cents).toBe(0);
+      expect(outstanding()).toBe(1200);
+    });
+
+    it('is not a way of paying', () => {
+      expect(() =>
+        flow.paymentService.pay(gameId, {
+          method: 'invitacion',
+          shares: [{ playerId: ana }],
+          payerPlayerId: ana,
+        })
+      ).toThrow('Una invitación se registra con invitar');
+    });
+
+    it('is refused for someone who neither owes nor holds the share', () => {
+      expect(() =>
+        flow.paymentService.invite(gameId, { playerId: ana }, marta)
+      ).toThrow('Solo puede pagar quien lo debe o a quien corresponde');
     });
   });
 });

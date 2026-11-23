@@ -128,11 +128,16 @@ pago; la deuda de un titular cuenta cada parte una sola vez.
 
 ## Método de pago
 
-Cómo se pagó una parte: **Efectivo**, **Bizum** u **Otro**. Todo pago lo guarda
+Cómo se pagó una parte: **Efectivo**, **Bizum**, **Otro** o **Invitación** (ver abajo). Todo pago lo guarda
 (`payments.method`; se guarda en minúsculas y sin tilde: `efectivo`, `bizum`,
-`otro`). El organizador lo elige al registrar el pago a mano, con Efectivo
+`otro`, `invitacion`). El organizador lo elige al registrar el pago a mano, con Efectivo
 preseleccionado; los pagos anteriores a esta función dicen Otro. No se edita: la
 corrección es deshacer el pago y registrarlo otra vez.
+
+**Invitación**: el organizador decide que alguien no paga ese día. Es un pago de
+0 € con método `invitacion`, que se registra con «Invitar» en el menú ⋯ de la fila
+(no se elige al cobrar, porque no se cobra nada). Cuenta como pagada (puntos y
+asistencia normales), nadie la debe, y se deshace como cualquier pago.
 
 ## Bizum
 

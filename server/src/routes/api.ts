@@ -459,6 +459,20 @@ api.post(
   })
 );
 
+/** Waives one share: the player does not pay this game. */
+api.post(
+  '/games/:gameId/invitations',
+  route((req, res) => {
+    const { share, payerPlayerId } = req.body ?? {};
+    const gameId = id(req.params.gameId);
+    paymentService.invite(gameId, memberOf(share), id(payerPlayerId));
+    res.status(201).json({
+      debts: debtRepository.list(gameId),
+      payments: paymentRepository.list(gameId),
+    });
+  })
+);
+
 /** Someone else answers for a share from now on: whoever pays for another player. */
 api.patch(
   '/games/:gameId/debts/:debtId',

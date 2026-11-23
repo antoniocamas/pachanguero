@@ -1,5 +1,5 @@
 /** How a payment was made: stored lower-case without accents, shown in Spanish by the web. */
-export type PaymentMethod = 'efectivo' | 'bizum' | 'otro';
+export type PaymentMethod = 'efectivo' | 'bizum' | 'otro' | 'invitacion';
 
 /** The closed list of payment methods, and the one place that decides what is one. */
 export class PaymentMethods {
@@ -7,6 +7,7 @@ export class PaymentMethods {
     'efectivo',
     'bizum',
     'otro',
+    'invitacion',
   ];
 
   parse(value: unknown): PaymentMethod {

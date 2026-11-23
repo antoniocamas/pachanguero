@@ -4,7 +4,7 @@ import { PaymentMethods } from './payment-method.js';
 describe('PaymentMethods', () => {
   const methods = new PaymentMethods();
 
-  it.each(['efectivo', 'bizum', 'otro'])('parses %s', value => {
+  it.each(['efectivo', 'bizum', 'otro', 'invitacion'])('parses %s', value => {
     expect(methods.parse(value)).toBe(value);
   });
 

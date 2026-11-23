@@ -45,7 +45,10 @@ export const paymentCell = (
         : ` por ${nameOf(ownPayment.payer_player_id)}`;
     parts.push({
       kind: 'paid',
-      label: `Pagado ${euros(ownPayment.amount_cents)}${by} · ${paymentMethodLabel(ownPayment.method)}`,
+      label:
+        ownPayment.method === 'invitacion'
+          ? 'Invitado'
+          : `Pagado ${euros(ownPayment.amount_cents)}${by} · ${paymentMethodLabel(ownPayment.method)}`,
       paymentId: ownPayment.id,
       method: ownPayment.method,
     });

@@ -593,6 +593,38 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     await expect(debt).toContainText('12 €');
   });
 
+  test('an invitation waives a guest and a plus-one: no debt, the host keeps their own, undo restores', async ({
+    page,
+    request,
+  }) => {
+    const g = await played(page, request);
+    const debt = page.getByTestId('counter-deuda');
+    await expect(debt).toContainText('20 €');
+
+    await row(page, g.marta)
+      .getByRole('button', { name: 'Acciones del pago' })
+      .click();
+    await page.getByRole('button', { name: /^Invitar/ }).click();
+    await expect(row(page, g.marta)).toContainText('Invitado');
+    await row(page, g.plusOne)
+      .getByRole('button', { name: 'Acciones del pago' })
+      .click();
+    await page.getByRole('button', { name: /^Invitar/ }).click();
+    await expect(row(page, g.plusOne)).toContainText('Invitado');
+    await expect(debt).toContainText('12 €');
+    await expect(
+      row(page, g.ana).getByRole('button', { name: 'Pagar 4 €' })
+    ).toBeVisible();
+    await expect(
+      row(page, g.dani).getByRole('button', { name: 'Pagar 4 €' })
+    ).toBeVisible();
+
+    await row(page, g.plusOne)
+      .getByRole('button', { name: 'Deshacer' })
+      .click();
+    await expect(debt).toContainText('16 €');
+  });
+
   test("a returning guest listed without a host is the same host's guest: tagged, and billed to the host", async ({
     page,
     request,
@@ -620,8 +652,9 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     const g = await played(page, request);
 
     await row(page, g.plusOne)
-      .getByRole('button', { name: 'Otro importe…' })
+      .getByRole('button', { name: 'Acciones del pago' })
       .click();
+    await page.getByRole('button', { name: 'Otro importe…' }).click();
     await row(page, g.plusOne).getByLabel('Importe').fill('3,75');
     await row(page, g.plusOne)
       .getByRole('button', { name: 'Pagar este importe' })

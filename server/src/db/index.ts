@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { SystemClock } from '../domain/clock.js';
 import { DatabaseBackup } from './database-backup.js';
 import { LATEST_SCHEMA_VERSION, SchemaMigrator } from './schema-migrator.js';
+import { InvitationMethodMigration } from './invitation-method-migration.js';
 import { PaymentMethodMigration } from './payment-method-migration.js';
 import { PaymentBizumLinkMigration } from './payment-bizum-link-migration.js';
 import { PlayerBizumNameMigration } from './player-bizum-name-migration.js';
@@ -51,6 +52,7 @@ export function db(): Database.Database {
         new PaymentBizumLinkMigration(),
         new PlayerBizumNamesMigration(),
         new PlayerProfileMigration(),
+        new InvitationMethodMigration(),
       ],
       backup
     ).run();

@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Clock } from '../domain/clock.js';
 import { DatabaseBackup } from './database-backup.js';
+import { InvitationMethodMigration } from './invitation-method-migration.js';
 import { PaymentBizumLinkMigration } from './payment-bizum-link-migration.js';
 import { PaymentMethodMigration } from './payment-method-migration.js';
 import { PlayerBizumNameMigration } from './player-bizum-name-migration.js';
@@ -175,6 +176,7 @@ describe('SchemaMigrator', () => {
       new PaymentBizumLinkMigration(),
       new PlayerBizumNamesMigration(),
       new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
     ]).run();
 
     // ALTER TABLE words an added column's definition differently from schema.sql, so the tables
@@ -330,6 +332,7 @@ describe('SchemaMigrator', () => {
       new PaymentBizumLinkMigration(),
       new PlayerBizumNamesMigration(),
       new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
     ]).run();
 
     expect(readdirSync(backupDir)).toHaveLength(1);
@@ -361,6 +364,7 @@ describe('SchemaMigrator', () => {
       new PaymentBizumLinkMigration(),
       new PlayerBizumNamesMigration(),
       new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
     ]).run();
 
     expect(readdirSync(backupDir)).toHaveLength(1);
@@ -395,6 +399,7 @@ describe('SchemaMigrator', () => {
       new PaymentBizumLinkMigration(),
       new PlayerBizumNamesMigration(),
       new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
     ]).run();
 
     expect(readdirSync(backupDir)).toHaveLength(1);
@@ -426,6 +431,7 @@ describe('SchemaMigrator', () => {
     migrator(conn, [
       new PlayerBizumNamesMigration(),
       new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
     ]).run();
 
     expect(readdirSync(backupDir)).toHaveLength(1);
@@ -475,7 +481,10 @@ describe('SchemaMigrator', () => {
       INSERT INTO guest_candidates (game_id, position, player_id, host_player_id) VALUES (1, 3, 3, 2), (1, 4, NULL, 1);
     `);
 
-    migrator(conn, [new PlayerProfileMigration()]).run();
+    migrator(conn, [
+      new PlayerProfileMigration(),
+      new InvitationMethodMigration(),
+    ]).run();
 
     expect(version(conn)).toBe(LATEST_SCHEMA_VERSION);
     expect(

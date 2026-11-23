@@ -231,10 +231,10 @@ CREATE TABLE IF NOT EXISTS payments (
   beneficiary_player_id INTEGER REFERENCES players(id) ON DELETE CASCADE,
   guest_ordinal         INTEGER CHECK (guest_ordinal > 0),
   payer_player_id       INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
-  amount_cents          INTEGER NOT NULL CHECK (amount_cents > 0),
+  amount_cents          INTEGER NOT NULL CHECK (amount_cents >= 0),   -- 0: an invitation
   paid_on               TEXT    NOT NULL,
   method                TEXT    NOT NULL DEFAULT 'otro'
-                        CHECK (method IN ('efectivo', 'bizum', 'otro')),
+                        CHECK (method IN ('efectivo', 'bizum', 'otro', 'invitacion')),
   bizum_id              INTEGER REFERENCES bizums(id),   -- the Bizum that paid it; null for a manual payment
   CHECK ((beneficiary_player_id IS NULL) != (guest_ordinal IS NULL))
 );

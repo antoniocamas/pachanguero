@@ -189,6 +189,9 @@ export function Debts({ canRead }: { canRead: boolean }) {
                       )}
                       method={method}
                       busy={payments.busy}
+                      onInvite={(share, payerId) =>
+                        void payments.invite(s.gameId, share, payerId)
+                      }
                       onPay={(shared, payerId, method, cents) =>
                         void payments.pay(
                           s.gameId,

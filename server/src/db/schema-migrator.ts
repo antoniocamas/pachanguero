@@ -2,7 +2,7 @@ import type Database from 'better-sqlite3';
 import type { BackupKind } from '../domain/backup-name.js';
 
 /** The schema version this application writes. Raise it with each new `MigrationStep`. */
-export const LATEST_SCHEMA_VERSION = 7;
+export const LATEST_SCHEMA_VERSION = 8;
 
 /** Something that can write a copy of the database before it is changed. */
 export interface MigrationBackup {

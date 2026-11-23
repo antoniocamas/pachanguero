@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { MemberKey, PaymentMethod } from '../api';
+import { ActionMenu } from './ActionMenu';
 import { useBizumUndo } from '../hooks/useBizumUndo';
 import { parseEuros } from '../lib/money';
 import { opensDetail, type PaymentPart } from '../lib/paymentCell';
@@ -13,6 +14,7 @@ export function PaymentCell({
   method,
   busy,
   onPay,
+  onInvite,
   onUndo,
   report,
 }: {
@@ -26,6 +28,8 @@ export function PaymentCell({
     method: PaymentMethod,
     amountCents?: number
   ) => void;
+  /** The organiser waives the share: this player does not pay today. */
+  onInvite: (share: MemberKey, payerId: number) => void;
   onUndo: (paymentId: number) => void;
   /** Where a failure to look a payment up is told. */
   report: (message: string | null) => void;
@@ -108,16 +112,21 @@ export function PaymentCell({
                 </button>
               </span>
             ) : (
-              <button
+              <ActionMenu
                 key="adjust"
+                label="Acciones del pago"
                 className="btn mini"
-                aria-label="Otro importe…"
-                title="Otro importe…"
-                disabled={busy}
-                onClick={() => setAdjusting(true)}
-              >
-                ⋯
-              </button>
+                busy={busy}
+                items={[
+                  { id: 'adjust', label: 'Otro importe…' },
+                  { id: 'invite', label: 'Invitar (no paga hoy)' },
+                ]}
+                onSelect={id =>
+                  id === 'adjust'
+                    ? setAdjusting(true)
+                    : onInvite(part.share, part.payerId)
+                }
+              />
             );
         }
       })}

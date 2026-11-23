@@ -230,7 +230,7 @@ export interface Contact {
 }
 
 /** How a payment was made. */
-export type PaymentMethod = 'efectivo' | 'bizum' | 'otro';
+export type PaymentMethod = 'efectivo' | 'bizum' | 'otro' | 'invitacion';
 
 /** A share settled: who paid it, how much, when and how. */
 export interface Payment extends Debt {
@@ -814,6 +814,12 @@ export const api = {
       method: 'POST',
       body: body(request),
     }),
+  /** Waives one share: the player does not pay this game. */
+  invite: (gameId: number, share: MemberKey, payerPlayerId: number) =>
+    call<{ debts: Debt[]; payments: Payment[] }>(
+      `/games/${gameId}/invitations`,
+      { method: 'POST', body: body({ share, payerPlayerId }) }
+    ),
   paymentDetail: (paymentId: number) =>
     call<PaymentDetail>(`/payments/${paymentId}/bizum`),
   /** Someone else answers for a share from now on. */

@@ -24,6 +24,15 @@ export function usePayments(
     [gameId, run, reload]
   );
 
+  const invite = useCallback(
+    (share: MemberKey, payerPlayerId: number) =>
+      run(async () => {
+        await api.invite(gameId, share, payerPlayerId);
+        await reload();
+      }),
+    [gameId, run, reload]
+  );
+
   const undo = useCallback(
     (paymentId: number) =>
       run(async () => {
@@ -33,5 +42,5 @@ export function usePayments(
     [gameId, run, reload]
   );
 
-  return { busy, pay, undo };
+  return { busy, pay, invite, undo };
 }

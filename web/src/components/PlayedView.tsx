@@ -67,6 +67,7 @@ export function PlayedView({
                 method={method}
                 busy={payments.busy}
                 onPay={payments.pay}
+                onInvite={payments.invite}
                 onUndo={payments.undo}
                 report={report}
               />

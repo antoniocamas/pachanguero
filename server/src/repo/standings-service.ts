@@ -45,7 +45,7 @@ export class StandingsService {
     const paid = this.conn
       .prepare(
         `SELECT pa.player_id,
-                SUM(CASE WHEN pa.paid_cents > 0 THEN 1 ELSE 0 END) AS paid_games,
+                SUM(CASE WHEN pa.paid_cents > 0 OR pa.paid_on IS NOT NULL THEN 1 ELSE 0 END) AS paid_games,
                 SUM(CASE WHEN pa.played = 1 THEN 1 ELSE 0 END)     AS games_played
            FROM participations pa JOIN games g ON g.id = pa.game_id
           WHERE g.season_id = @seasonId AND g.status != 'cancelled'

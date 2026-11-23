@@ -127,9 +127,12 @@ describe('schema.sql', () => {
       expect(() => insert(null, 1)).toThrow(/UNIQUE/);
     });
 
-    it('refuses a zero or negative amount', () => {
-      expect(() => insert(beto, null, 0)).toThrow(/CHECK/);
+    it('refuses a negative amount, and a zero one except for a payment', () => {
       expect(() => insert(beto, null, -400)).toThrow(/CHECK/);
+      // A payment of 0 is an invitation; a debt of 0 is nothing to owe.
+      if (table === 'share_debts')
+        expect(() => insert(beto, null, 0)).toThrow(/CHECK/);
+      else expect(() => insert(beto, null, 0)).not.toThrow();
     });
 
     it('refuses a guest ordinal below one', () => {
