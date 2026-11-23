@@ -15,7 +15,7 @@
   "dependencies": {
     "better-sqlite3": "^13.0.3",
     "express": "^5.2.1",
-    "jose": "6.2.15"
+    "jose": "6.2.18"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^9.6.0",

@@ -2,7 +2,7 @@
 # (see .env.example); the data lives on one volume and the backups in one folder (on erebor,
 # the staging folder of the backup shipper).
 # The one place that pins the Node base image: exact tag, no digest. Both stages use it.
-ARG NODE_IMAGE=node:26.13.0-trixie-slim
+ARG NODE_IMAGE=node:26.13.1-trixie-slim
 # OS packages: each stage upgrades them in a layer keyed by OS_REFRESH, a date that build.sh sets
 # (UTC day), so the layer re-runs on a new day and is cached within one. Without the argument
 # (a plain `docker build`) the layer is cached until the base image changes.
