@@ -316,7 +316,8 @@ export class CandidateResolutionService {
           this.resolveLine(line, matcher, names, links),
           context,
           names,
-          introduced
+          introduced,
+          links
         ),
         hosts,
         names,
@@ -435,7 +436,9 @@ export class CandidateResolutionService {
   }
 
   /**
-   * Whether a named line is a guest's, and of whom: a fijo never is, an invitado always comes
+   * Whether a named line is a guest's, and of whom: a name written with a host (`Miguel (David)`)
+   * is an invitation, so when it matches a fijo it is left unknown, never taken for that fijo
+   * (the organiser links the line to who it is). A fijo written without a host is a regular. An invitado always comes
    * with a host (the line's, else the usual one, else who introduced them), and a name the line
    * itself registered is its host's guest. An invitado with no host known is left for the
    * organiser to say who brought them; the entry names the invitado.
@@ -444,11 +447,26 @@ export class CandidateResolutionService {
     outcome: { line: ResolvedLine } | { entry: UnresolvedEntry },
     context: GuestContext,
     names: Map<number, string>,
-    introduced?: true
+    introduced?: true,
+    links?: CandidateLinks
   ): { line: ResolvedLine } | { entry: UnresolvedEntry } {
     if (!('line' in outcome) || outcome.line.playerId === null) return outcome;
     const resolved = outcome.line;
     const playerId = resolved.playerId!;
+    if (
+      resolved.line.kind === 'hostAnnotated' &&
+      links?.name === undefined &&
+      context.roleOf(playerId) === 'fijo'
+    ) {
+      return {
+        entry: {
+          line: resolved.line,
+          field: 'name',
+          reason: 'unmatched',
+          candidates: [],
+        },
+      };
+    }
     const answer = this.classifier.classify({
       role: context.roleOf(playerId),
       introduced: introduced === true,

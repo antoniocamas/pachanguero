@@ -28,6 +28,7 @@ export function GameBar({
   actions,
   onSelect,
   onCancel,
+  onReplace,
   onRecorded,
   onDeleted,
   report,
@@ -42,6 +43,8 @@ export function GameBar({
   actions: GameBarActions;
   onSelect: (id: number | null) => void;
   onCancel: () => void;
+  /** The organiser wants to change who a player of this game really is. */
+  onReplace: () => void;
   onRecorded: (game: Game) => void;
   onDeleted: () => void;
   report: (message: string | null) => void;
@@ -57,6 +60,7 @@ export function GameBar({
     new: () => setRecording(true),
     recreate: actions.create,
     reopen: actions.reopen,
+    replace: onReplace,
     cancel: onCancel,
     delete: () => void deletion.remove(),
   };

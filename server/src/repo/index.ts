@@ -5,6 +5,7 @@ import { SeasonRepository } from './season-repository.js';
 import { PlayerRepository } from './player-repository.js';
 import { AliasRepository } from './alias-repository.js';
 import { PlayerEditService } from './player-edit-service.js';
+import { GamePlayerReplacementService } from './game-player-replacement-service.js';
 import { PlayerMergeService } from './player-merge-service.js';
 import { PlayerRegistrar } from './player-registrar.js';
 import { GameRepository } from './game-repository.js';
@@ -236,6 +237,8 @@ export const convocatoriaEdit = new ConvocatoriaEditService(
   db()
 );
 
+const candidateLines = new CandidateLineRepository(db());
+
 export const candidateResolution = new CandidateResolutionService(
   games,
   gameDayResolution,
@@ -243,11 +246,21 @@ export const candidateResolution = new CandidateResolutionService(
   aliases,
   participations,
   guestCandidates,
-  new CandidateLineRepository(db()),
+  candidateLines,
   new CandidateLineParser(new NameStripper()),
   playerRegistrar,
   gameLifecycle,
   convocatoriaEdit,
+  guestRoles,
+  db()
+);
+
+export const gamePlayerReplacement = new GamePlayerReplacementService(
+  games,
+  players,
+  aliases,
+  candidateLines,
+  new CandidateLineParser(new NameStripper()),
   guestRoles,
   db()
 );

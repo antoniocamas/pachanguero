@@ -244,17 +244,24 @@ describe('candidate list requirements', () => {
       ]);
     });
 
-    it('a fijo written with a host is still a fijo', () => {
+    it('a name written with a host that matches a fijo is not assumed to be them', () => {
       // Given Juan, whom the organiser made a fijo this season
       enrol('David');
       const juan = enrol('Juan');
       new SeasonRoleRepository(conn).set(seasonId, juan, 'fijo');
 
-      // When a list names him with a host
-      const rows = candidates.save(gameId, L('Juan (David)'));
-
-      // Then he is an ordinary candidate, not a guest
+      // When a list names him with a host, it is an invitation: the system does not know who
+      const rows = candidates.preview(gameId, L('Juan (David)'));
       expect(rows[0]).toMatchObject({
+        status: 'unresolved',
+        entry: { reason: 'unmatched', candidates: [] },
+      });
+
+      // And only the organiser's link makes it Juan, an ordinary candidate
+      const linked = candidates.save(gameId, [
+        { text: 'Juan (David)', links: { name: juan } },
+      ]);
+      expect(linked[0]).toMatchObject({
         candidate: { playerId: juan, guest: null, role: 'fijo' },
       });
       expect(guests.list(gameId)).toEqual([]);

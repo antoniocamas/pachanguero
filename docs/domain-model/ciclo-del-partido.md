@@ -131,6 +131,20 @@ queda ningún punto de ese partido), sin tocar los pagos ni los equipos; marcarl
 jugado de nuevo lo recalcula. Un jugador que jugó y no ha pagado cuenta como
 jugado pero con 0 partidos pagados.
 
+## Cambiar un jugador de un partido
+
+Si un nombre se identificó mal, en cualquier momento de la vida del partido (con
+la lista abierta, con convocatoria, jugado con pagos hechos o cancelado), el
+organizador usa «Cambiar un jugador…» del menú del partido: todo lo que ese partido
+guardó a nombre de uno (apuntado, lista, convocatoria, puntos, deudas y pagos, con
+su importe, fecha y método) pasa al otro. Los demás partidos y los dos jugadores
+no cambian. Con convocatoria creada, esta conserva los puntos y el orden con que
+se calculó: se crea de nuevo para recalcular las plazas. Se rechaza, sin cambiar nada, si el sustituto ya está en el partido.
+La línea guardada de la lista queda vinculada al sustituto, y este recibe el papel
+y el anfitrión que le corresponden por el sitio que ocupa. El titular de las deudas
+y pagos pasa al sustituto tal cual: si debe responder otro (su anfitrión), se pasa
+la deuda como siempre.
+
 ## Pago después de jugar
 
 Al marcar el partido como jugado se **factura**: una deuda por cada parte de

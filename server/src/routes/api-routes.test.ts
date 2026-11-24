@@ -61,6 +61,7 @@ describe('who may call what', () => {
     ['POST', '/api/games/12/state'],
     ['POST', '/api/games/12/payments'],
     ['POST', '/api/games/12/invitations'],
+    ['POST', '/api/games/12/replace-player'],
     ['PATCH', '/api/players/3'],
     ['DELETE', '/api/games/12'],
   ];
@@ -103,7 +104,7 @@ describe('who may call what', () => {
 
   it('decides every route of the admin router: 401 anonymous, 403 regular, neither for an admin', async () => {
     const routes = new RouteLister().list(app.routes.adminRouter);
-    expect(routes.length).toBe(67);
+    expect(routes.length).toBe(68);
     for (const route of routes) {
       const [method, template] = route.split(' ');
       const path = `/api${template.replace(/:[A-Za-z]+/g, '1')}`;
@@ -267,6 +268,8 @@ describe('who may call what', () => {
       ['GET', '/api/debts'],
       ['GET', '/api/seasons/2/standings'],
       ['POST', '/api/games/12/payments'],
+      ['POST', '/api/games/12/invitations'],
+      ['POST', '/api/games/12/replace-player'],
       ['PATCH', '/api/players/1'],
     ])('is refused %s %s as a regular user would be', async (method, path) => {
       const token = await app.tokenFor({ role: 'admin', view: 'regular' });

@@ -7,7 +7,12 @@ describe('gameMenuItems', () => {
   });
 
   it('offers cancelling and deleting in an open game', () => {
-    expect(gameMenuItems('open')).toEqual(['new', 'cancel', 'delete']);
+    expect(gameMenuItems('open')).toEqual([
+      'new',
+      'replace',
+      'cancel',
+      'delete',
+    ]);
   });
 
   it.each(['convocatoria_created', 'convocatoria_confirmed'] as const)(
@@ -16,6 +21,7 @@ describe('gameMenuItems', () => {
       expect(gameMenuItems(state)).toEqual([
         'new',
         'recreate',
+        'replace',
         'cancel',
         'delete',
       ]);
@@ -26,12 +32,13 @@ describe('gameMenuItems', () => {
     expect(gameMenuItems('played')).toEqual([
       'new',
       'reopen',
+      'replace',
       'cancel',
       'delete',
     ]);
   });
 
   it('does not offer cancelling a cancelled game', () => {
-    expect(gameMenuItems('cancelled')).toEqual(['new', 'delete']);
+    expect(gameMenuItems('cancelled')).toEqual(['new', 'replace', 'delete']);
   });
 });

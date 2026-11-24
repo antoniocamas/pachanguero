@@ -210,10 +210,22 @@ describe('CandidateResolutionService', () => {
       });
     });
 
-    it('treats a known fijo with a host annotation as a regular', () => {
+    it('does not know who "Juan (David)" is when Juan is a fijo: it is an invitation, never taken for him', () => {
       enrol('David');
       enrol('Juan');
       const [row] = service.preview(gameId, L(), '1 Juan (David)');
+      expect(row).toMatchObject({
+        status: 'unresolved',
+        entry: { field: 'name', reason: 'unmatched', candidates: [] },
+      });
+    });
+
+    it('takes the line for the fijo when the organiser links it to them', () => {
+      enrol('David');
+      const juan = enrol('Juan');
+      const [row] = service.preview(gameId, [
+        { text: 'Juan (David)', links: { name: juan } },
+      ]);
       expect(row).toMatchObject({
         status: 'matched',
         candidate: { name: 'Juan', guest: null },
@@ -224,6 +236,7 @@ describe('CandidateResolutionService', () => {
       enrol('Fer');
       enrol('Caro');
       const javi = enrol('Javi');
+      roles.set(seasonId, javi, 'invitado');
       const rows = service.preview(gameId, L(), 'Javi (Fer)\nJavi (Caro)');
       expect(rows).toHaveLength(2);
       expect(rows[0]).toMatchObject({ status: 'matched' });
@@ -238,7 +251,7 @@ describe('CandidateResolutionService', () => {
 
     it('still folds the same guest pasted twice with the same host', () => {
       enrol('Fer');
-      enrol('Javi');
+      roles.set(seasonId, enrol('Javi'), 'invitado');
       expect(
         service.preview(gameId, L(), 'Javi (Fer)\nJavi (Fer)')
       ).toHaveLength(1);
@@ -247,7 +260,7 @@ describe('CandidateResolutionService', () => {
     it("respects the organiser's choice of a different player for the repeated name", () => {
       enrol('Fer');
       const caro = enrol('Caro');
-      enrol('Javi');
+      roles.set(seasonId, enrol('Javi'), 'invitado');
       const other = enrol('Javi de Caro');
       const rows = service.preview(gameId, [
         { text: 'Javi (Fer)' },
@@ -471,7 +484,7 @@ describe('CandidateResolutionService', () => {
       const a = enrol('Juanito');
       const b = enrol('Juan');
       aliases.add(b, 'Juanito');
-      enrol('Ana');
+      roles.set(seasonId, enrol('Ana'), 'invitado');
       const rows = service.preview(gameId, [
         { text: 'Ana (Juanito)', links: { host: a } },
       ]);
@@ -678,12 +691,16 @@ describe('CandidateResolutionService', () => {
       });
     });
 
-    it('never makes a guest of a fijo, even one somebody introduced', () => {
+    it('never makes a guest of a fijo, even one somebody introduced: a fijo written plain is a regular', () => {
       const david = enrol('David');
       const adri = players.register('Adri', david).id;
       roles.set(seasonId, adri, 'fijo');
-      expect(service.preview(gameId, L('Adri (David)'))[0]).toMatchObject({
+      expect(service.preview(gameId, L('Adri'))[0]).toMatchObject({
         candidate: { playerId: adri, guest: null, role: 'fijo' },
+      });
+      expect(service.preview(gameId, L('Adri (David)'))[0]).toMatchObject({
+        status: 'unresolved',
+        entry: { reason: 'unmatched' },
       });
     });
 
@@ -710,11 +727,15 @@ describe('CandidateResolutionService', () => {
     });
 
     it('takes the host from the annotation when none is given', () => {
-      enrol('David');
+      const david = enrol('David');
       const [entry] = unresolvedOf(
         service.preview(gameId, L(), '1 Adri (David)')
       );
-      service.resolve(gameId, entry, { type: 'register', name: 'Adri' });
+      service.resolve(gameId, entry, {
+        type: 'register',
+        name: 'Adri',
+        introducedBy: david,
+      });
       expect(unresolvedOf(service.preview(gameId, L('Adri (David)')))).toEqual(
         []
       );

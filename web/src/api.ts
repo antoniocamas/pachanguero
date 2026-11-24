@@ -820,6 +820,12 @@ export const api = {
       `/games/${gameId}/invitations`,
       { method: 'POST', body: body({ share, payerPlayerId }) }
     ),
+  /** Corrects a wrong identification: in this game `to` takes the place of `from` everywhere. */
+  replacePlayer: (gameId: number, from: number, to: number) =>
+    call<{ ok: true }>(`/games/${gameId}/replace-player`, {
+      method: 'POST',
+      body: body({ from, to }),
+    }),
   paymentDetail: (paymentId: number) =>
     call<PaymentDetail>(`/payments/${paymentId}/bizum`),
   /** Someone else answers for a share from now on. */

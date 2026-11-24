@@ -625,6 +625,117 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     await expect(debt).toContainText('16 €');
   });
 
+  test('a player taken for someone else is changed in the played game, with their payment', async ({
+    page,
+    request,
+  }) => {
+    const backend = new Backend(request);
+    // Four players exist; only the first three are on the list.
+    const game = await backend.game(4, names => names.slice(0, 3));
+    const [taken, , , real] = game.names;
+    await backend.play(game.gameId);
+    await openGame(page, game.gameId);
+    await row(page, taken).getByRole('button', { name: 'Pagar 4 €' }).click();
+    await expect(row(page, taken)).toContainText('Pagado 4 €');
+
+    await fromMenu(page, 'Cambiar un jugador…');
+    await page.getByLabel('Jugador mal identificado').selectOption({
+      label: taken,
+    });
+    await page.getByLabel('Jugador correcto').selectOption({ label: real });
+    page.once('dialog', dialog => void dialog.accept());
+    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+
+    await expect(row(page, taken)).toHaveCount(0);
+    await expect(row(page, real)).toContainText('Pagado 4 €');
+    await expect(page.getByTestId('counter-deuda')).toContainText('8 €');
+  });
+
+  test('declining the confirmation changes nothing, and the choices exclude who is already in the game', async ({
+    page,
+    request,
+  }) => {
+    const backend = new Backend(request);
+    const game = await backend.game(4, names => names.slice(0, 3));
+    const [taken, inGame, , real] = game.names;
+    await backend.play(game.gameId);
+    await openGame(page, game.gameId);
+
+    await fromMenu(page, 'Cambiar un jugador…');
+    const correct = page.getByLabel('Jugador correcto');
+    await expect(correct.getByRole('option', { name: real })).toHaveCount(1);
+    await expect(correct.getByRole('option', { name: inGame })).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Cambiar', exact: true })
+    ).toBeDisabled();
+
+    await page
+      .getByLabel('Jugador mal identificado')
+      .selectOption({ label: taken });
+    await correct.selectOption({ label: real });
+    page.once('dialog', dialog => void dialog.dismiss());
+    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+    await page.getByRole('button', { name: 'Cerrar' }).click();
+
+    await expect(row(page, taken)).toHaveCount(1);
+    await expect(row(page, real)).toHaveCount(0);
+  });
+
+  test('changing a host in a played game keeps the guest tagged and the debt the same', async ({
+    page,
+    request,
+  }) => {
+    const g = await played(page, request);
+    const season = await new Backend(request).season();
+    const zed = `${g.ana}z`;
+    const added = await request.post(`/api/seasons/${season.id}/players`, {
+      data: { name: zed, seasons: 1 },
+    });
+    expect(added.ok()).toBeTruthy();
+    await page.reload();
+    await page.getByLabel('Elegir partido').selectOption(String(g.gameId));
+    const debt = page.getByTestId('counter-deuda');
+    await expect(debt).toContainText('20 €');
+
+    await fromMenu(page, 'Cambiar un jugador…');
+    await page
+      .getByLabel('Jugador mal identificado')
+      .selectOption({ label: g.ana });
+    await page.getByLabel('Jugador correcto').selectOption({ label: zed });
+    page.once('dialog', dialog => void dialog.accept());
+    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+
+    await expect(row(page, g.ana)).toHaveCount(0);
+    await expect(row(page, g.marta).getByTestId('guest-tag')).toHaveText(
+      `de ${zed}`
+    );
+    await expect(
+      row(page, zed).getByRole('button', { name: 'Pagar 8 €' })
+    ).toBeVisible();
+    await expect(debt).toContainText('20 €');
+  });
+
+  test('changing a player in an open game changes the list', async ({
+    page,
+    request,
+  }) => {
+    const backend = new Backend(request);
+    const game = await backend.game(4, names => names.slice(0, 3));
+    const [taken, , , real] = game.names;
+    await openGame(page, game.gameId);
+
+    await fromMenu(page, 'Cambiar un jugador…');
+    await page
+      .getByLabel('Jugador mal identificado')
+      .selectOption({ label: taken });
+    await page.getByLabel('Jugador correcto').selectOption({ label: real });
+    page.once('dialog', dialog => void dialog.accept());
+    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+
+    await expect(page.locator('body')).toContainText(real);
+    await expect(page.locator('body')).not.toContainText(taken);
+  });
+
   test("a returning guest listed without a host is the same host's guest: tagged, and billed to the host", async ({
     page,
     request,

@@ -84,7 +84,10 @@ como los demás, detrás de los de arriba. La convocatoria decide quién juega.
 ## Fijo e invitado
 
 Lo que es cada jugador **en una temporada**. Un **fijo** compite por puntos y
-nunca es invitado, aunque la lista lo escriba con un anfitrión. Un **invitado**
+nunca es invitado: escrito sin anfitrión es un fijo normal. Escrito con anfitrión
+(`Miguel (David)`) es una invitación, así que si el nombre coincide con un fijo la
+línea queda **sin resolver**: el sistema no sabe quién es y nunca lo da por el
+fijo; el organizador la vincula al jugador correcto. Un **invitado**
 entra por orden de llegada y siempre viene con alguien. El papel se guarda la
 primera vez que una lista guardada coloca al jugador en la temporada, o cuando el
 organizador lo cambia; mientras no hay ninguno, vale el de su última temporada

@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { GameBar } from '../components/GameBar';
 import { LineView } from '../components/LineView';
 import { OpenView } from '../components/OpenView';
+import { ReplacePlayerDialog } from '../components/ReplacePlayerDialog';
 import { PlayedView } from '../components/PlayedView';
 import { ReadOnlyView } from '../components/ReadOnlyView';
 import { fmtDate } from '../lib/dates';
@@ -12,7 +13,13 @@ import { localToday } from '../lib/today';
 import { useGameActions } from '../hooks/useGameActions';
 import { useGameDetail } from '../hooks/useGameDetail';
 import { useKnownPlayers } from '../hooks/useKnownPlayers';
-import type { Game, GameDetail, Player, Season } from '../api';
+import {
+  api,
+  type Game,
+  type GameDetail,
+  type Player,
+  type Season,
+} from '../api';
 
 /**
  * The screen that runs a game from sign-ups to played: the bar keeps its state
@@ -32,6 +39,10 @@ export function GameDay({
 }) {
   const [selectedGameId, setSelectedGameId] = useState<number | null>(null);
   const [alert, setAlert] = useState<string | null>(null);
+  const [replacing, setReplacing] = useState(false);
+  const [replaceBusy, setReplaceBusy] = useState(false);
+  // A replaced player changes the saved list too, which the list view reads once: show it afresh.
+  const [replacements, setReplacements] = useState(0);
 
   const defaultGameId = useMemo(
     () => pickDefaultGame(games, localToday())?.id ?? null,
@@ -78,6 +89,7 @@ export function GameDay({
         report={setAlert}
         onSelect={selectGame}
         onCancel={() => actions.transition('cancel')}
+        onReplace={() => setReplacing(true)}
         onRecorded={gameRecorded}
         onDeleted={() => {
           selectGame(null);
@@ -85,6 +97,35 @@ export function GameDay({
           onGamesChanged();
         }}
       />
+
+      {detail && (
+        <ReplacePlayerDialog
+          open={replacing}
+          gameLabel={gameLabel}
+          inGame={detail.participations.map(p => ({
+            id: p.player_id,
+            name: p.name,
+          }))}
+          everyone={knownPlayers}
+          busy={replaceBusy}
+          onClose={() => setReplacing(false)}
+          onReplace={async (from, to) => {
+            setReplaceBusy(true);
+            try {
+              await api.replacePlayer(detail.game.id, from, to);
+              setAlert(null);
+              setReplacements(n => n + 1);
+              await reload();
+              return true;
+            } catch (e) {
+              setAlert(e instanceof Error ? e.message : String(e));
+              return false;
+            } finally {
+              setReplaceBusy(false);
+            }
+          }}
+        />
+      )}
 
       {(alert ?? error) && (
         <div className="err" role="alert">
@@ -96,7 +137,7 @@ export function GameDay({
 
       {detail && (
         <GameBody
-          key={detail.game.id}
+          key={`${detail.game.id}:${replacements}`}
           detail={detail}
           gameLabel={gameLabel}
           players={knownPlayers}

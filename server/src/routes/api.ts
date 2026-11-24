@@ -12,6 +12,7 @@ import {
   players,
   playerEdit,
   playerMerge,
+  gamePlayerReplacement,
   playerDeletion,
   playerReport,
   games,
@@ -408,6 +409,19 @@ api.post(
     const gameId = id(req.params.gameId);
     gameLifecycle.perform(gameId, action);
     res.json(gameLifecycle.describe(gameId));
+  })
+);
+
+/** Corrects a wrong identification: in this game, `to` takes the place of `from` everywhere. */
+api.post(
+  '/games/:gameId/replace-player',
+  route((req, res) => {
+    gamePlayerReplacement.replace(
+      id(req.params.gameId),
+      id(req.body?.from),
+      id(req.body?.to)
+    );
+    res.json({ ok: true });
   })
 );
 

@@ -3,7 +3,7 @@ import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import express from 'express';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 describe('API', () => {
   let dir: string;
@@ -919,6 +919,159 @@ describe('API', () => {
       const game = await (await send('GET', `/games/${gameId}`)).json();
       expect(game.payments).toHaveLength(0);
       expect(game.debts).toHaveLength(2);
+    });
+  });
+
+  describe('POST /games/:gameId/replace-player', () => {
+    const send = (method: string, path: string, body?: unknown) =>
+      fetch(`${base}${path}`, {
+        method,
+        headers: { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+    let seasonId: number;
+    let gameId: number;
+    let ana: number;
+    let taken: number;
+    let real: number;
+    let outsider: number;
+
+    beforeAll(() => {
+      seasonId = seasons.create({ name: '2056/2057' }).id;
+    });
+    beforeEach(() => {
+      gameId = games.create(
+        seasonId,
+        `2056-10-${String(games.list(seasonId).length + 1).padStart(2, '0')}`
+      ).id;
+      const tag = String(gameId);
+      [ana, taken, real] = ['Ana', 'Tomado', 'Real'].map(name => {
+        const p = players.add(seasonId, `Rp${tag}${name}`, 1);
+        if (name !== 'Real')
+          participations.set(gameId, p.id, { signed_up: true });
+        return p.id;
+      });
+      outsider = players.register(`Rp${tag}Fuera`).id;
+    });
+
+    const replace = (body: unknown) =>
+      send('POST', `/games/${gameId}/replace-player`, body);
+    const detail = async () =>
+      (await (await send('GET', `/games/${gameId}`)).json()) as {
+        participations: { player_id: number }[];
+        payments: { beneficiary_player_id: number }[];
+        debts: { beneficiary_player_id: number }[];
+      };
+
+    it('changes the player in a played game with a payment, and the game screen shows it', async () => {
+      await send('POST', `/games/${gameId}/convocatoria`);
+      await send('POST', `/games/${gameId}/convocatoria/confirm`);
+      await send('POST', `/games/${gameId}/state`, { action: 'play' });
+      await send('POST', `/games/${gameId}/payments`, {
+        shares: [{ playerId: taken }],
+        payerPlayerId: taken,
+        method: 'efectivo',
+      });
+
+      const res = await replace({ from: taken, to: real });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ ok: true });
+
+      const after = await detail();
+      expect(after.participations.map(p => p.player_id)).toContain(real);
+      expect(after.participations.map(p => p.player_id)).not.toContain(taken);
+      expect(after.payments.map(p => p.beneficiary_player_id)).toEqual([real]);
+      expect(after.debts.map(d => d.beneficiary_player_id)).not.toContain(
+        taken
+      );
+    });
+
+    it('keeps the saved list reading as the replacement afterwards', async () => {
+      const name = (
+        await (await send('GET', `/games/${gameId}`)).json()
+      ).participations.find(
+        (p: { player_id: number }) => p.player_id === taken
+      ).name;
+      await send('PUT', `/games/${gameId}/candidates`, {
+        lines: [{ text: name }],
+      });
+
+      expect((await replace({ from: taken, to: real })).status).toBe(200);
+
+      const { rows } = (await (
+        await send('GET', `/games/${gameId}/candidates`)
+      ).json()) as {
+        rows: { status: string; links?: { name: number } }[];
+      };
+      expect(rows).toMatchObject([
+        { status: 'matched', links: { name: real } },
+      ]);
+    });
+
+    it('works while the game is still open', async () => {
+      expect((await replace({ from: taken, to: real })).status).toBe(200);
+      expect((await detail()).participations.map(p => p.player_id)).toContain(
+        real
+      );
+    });
+
+    it.each([
+      ['no body', undefined],
+      ['no from', { to: 'real' }],
+      ['no to', { from: 'taken' }],
+      ['a zero id', { from: 0, to: 'real' }],
+      ['a text id', { from: 'x', to: 'real' }],
+    ])('refuses %s with a 400 and changes nothing', async (_what, body) => {
+      const sent =
+        body === undefined
+          ? body
+          : Object.fromEntries(
+              Object.entries(body).map(([k, v]) => [
+                k,
+                v === 'real' ? real : v === 'taken' ? taken : v,
+              ])
+            );
+      const res = await replace(sent);
+      expect(res.status).toBe(400);
+      expect((await detail()).participations.map(p => p.player_id)).toContain(
+        taken
+      );
+    });
+
+    it('refuses, saying why, a replacement already in the game, one outside the season, the same player twice and a player not in the game', async () => {
+      const said = async (body: unknown) => {
+        const res = await replace(body);
+        expect(res.status).toBe(400);
+        return ((await res.json()) as { error: string }).error;
+      };
+      expect(await said({ from: taken, to: ana })).toContain(
+        'ya aparece en este partido'
+      );
+      expect(await said({ from: taken, to: outsider })).toContain(
+        'no está en la temporada'
+      );
+      expect(await said({ from: taken, to: taken })).toContain('distintos');
+      expect(await said({ from: real, to: outsider })).toContain(
+        'no aparece en este partido'
+      );
+      expect(await said({ from: taken, to: 999999 })).toContain(
+        'Unknown player'
+      );
+      const after = await detail();
+      expect(after.participations.map(p => p.player_id).sort()).toEqual(
+        [ana, taken].sort()
+      );
+    });
+
+    it('refuses an unknown game', async () => {
+      const res = await send('POST', '/games/999999/replace-player', {
+        from: taken,
+        to: real,
+      });
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { error: string }).error).toContain(
+        'Unknown game'
+      );
     });
   });
 
