@@ -80,7 +80,7 @@ export const cellText = (
     id === null ? '' : (names.get(id) ?? '?');
   switch (column) {
     case 'name':
-      return row.name;
+      return row.label;
     case 'role':
       return row.role;
     case 'hosts':

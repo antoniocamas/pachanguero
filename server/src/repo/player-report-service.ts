@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { PlayerLabelSql } from './player-label-sql.js';
 import type { PlayerGameStat, PlayerSeasonStat } from './player-game-stat.js';
 import type { SeasonRepository } from './season-repository.js';
 
@@ -34,7 +35,9 @@ export class PlayerReportService {
 
   report(playerId: number, today: string): PlayerReport {
     const player = this.conn
-      .prepare('SELECT id, name FROM players WHERE id = ?')
+      .prepare(
+        `SELECT p.id, ${new PlayerLabelSql().full('p')} AS name FROM players p WHERE p.id = ?`
+      )
       .get(playerId) as { id: number; name: string } | undefined;
     if (!player) throw new Error('Jugador no encontrado');
 

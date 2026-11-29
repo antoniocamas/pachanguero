@@ -261,7 +261,12 @@ export const gamePlayerReplacement = new GamePlayerReplacementService(
   aliases,
   candidateLines,
   new CandidateLineParser(new NameStripper()),
+  playerRegistrar,
   guestRoles,
+  guestCandidates,
+  paymentRepository,
+  shareSettler,
+  standingsService,
   db()
 );
 

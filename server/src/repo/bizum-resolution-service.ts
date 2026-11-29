@@ -101,7 +101,7 @@ export class BizumResolutionService {
 
   /** The waiting Bizums, oldest booking first. */
   waiting(): WaitingBizum[] {
-    const names = new Map(this.players.listAll().map(p => [p.id, p.name]));
+    const names = new Map(this.players.labelled().map(p => [p.id, p.name]));
     return this.handling.waitingByBooking().flatMap(handling => {
       const stored = this.store.find(handling.bizumId);
       if (stored === null || handling.reason === null) return [];

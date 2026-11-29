@@ -35,8 +35,18 @@ describe('PlayerRegistrar', () => {
     const result = registrar.register('Adri', david.id);
     expect(result).toMatchObject({
       outcome: 'registered',
-      player: { name: 'Adri', introducedBy: david.id },
+      player: { name: 'Adri #1', introducedBy: david.id },
     });
+  });
+
+  it('numbers a guest whose first name a fijo has, and never calls it a collision', () => {
+    const miguel = players.register('Miguel');
+    const david = players.register('David');
+    const first = registrar.register('Miguel', david.id);
+    const second = registrar.register('miguel', david.id);
+    expect(first).toMatchObject({ player: { name: 'Miguel #1' } });
+    expect(second).toMatchObject({ player: { name: 'miguel #2' } });
+    expect(players.nameOf(miguel.id)).toBe('Miguel');
   });
 
   it('reports a collision with an existing name and creates nothing', () => {

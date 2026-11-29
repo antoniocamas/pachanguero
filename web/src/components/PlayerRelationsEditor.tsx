@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { DirectoryRow, SeasonRole } from '../api';
 
-type Named = { id: number; name: string };
+type Named = { id: number; name: string; label: string };
 
 /** A select of everyone but the player, with an empty first option. */
 function OthersSelect({
@@ -26,7 +26,7 @@ function OthersSelect({
       <option value="">{empty}</option>
       {others.map(p => (
         <option key={p.id} value={p.id}>
-          {p.name}
+          {p.label}
         </option>
       ))}
     </select>
@@ -52,7 +52,7 @@ export function PlayerRelationsEditor({
 }) {
   const [adding, setAdding] = useState<number | ''>('');
   const others = everyone.filter(p => p.id !== player.id);
-  const nameOf = (id: number) => everyone.find(p => p.id === id)?.name ?? '?';
+  const nameOf = (id: number) => everyone.find(p => p.id === id)?.label ?? '?';
   const hosts = player.usualHosts;
 
   return (

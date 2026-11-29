@@ -1,4 +1,5 @@
 import type Database from 'better-sqlite3';
+import { PlayerLabelSql } from './player-label-sql.js';
 import type { MemberKey } from '../domain/types.js';
 import { ShareKey } from '../domain/share-key.js';
 import { ShareRowMember, type ShareRow } from './share-rows.js';
@@ -24,10 +25,12 @@ export interface OutstandingShare {
   amountCents: number;
 }
 
+const LABEL = new PlayerLabelSql();
+
 const OUTSTANDING_SELECT = `SELECT d.id, d.game_id AS gameId, g.played_on AS playedOn,
                 g.label AS gameLabel, d.holder_player_id AS holderId,
-                h.name AS holderName, d.beneficiary_player_id AS beneficiaryId,
-                b.name AS beneficiaryName, d.guest_ordinal AS guestOrdinal,
+                ${LABEL.full('h')} AS holderName, d.beneficiary_player_id AS beneficiaryId,
+                ${LABEL.full('b')} AS beneficiaryName, d.guest_ordinal AS guestOrdinal,
                 EXISTS (SELECT 1 FROM guest_candidates gc
                          WHERE gc.game_id = d.game_id AND gc.player_id = d.beneficiary_player_id
                            AND gc.host_player_id = d.holder_player_id) AS beneficiaryWasGuest,

@@ -20,13 +20,13 @@ const label = (row: Extract<CandidateRow, { status: 'matched' }>) =>
     ? row.text
     : (row.candidate.name ?? row.text);
 
-/** Who brought a guest, beside their name: "invitado de David". */
+/** Who brings a guest in this game, beside their name: "(David)". */
 function GuestTag({ candidate }: { candidate: MatchedCandidate }) {
   if (!candidate.guest) return null;
   return (
     <span className="tag guest" data-testid="guest-tag">
       {candidate.guest === 'named' && candidate.hostName
-        ? `invitado de ${candidate.hostName}`
+        ? `(${candidate.hostName})`
         : 'invitado'}
     </span>
   );

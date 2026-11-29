@@ -80,7 +80,7 @@ export class SenderPairingService {
 
   /** The players who have a Bizum name. */
   pairings(): Pairing[] {
-    const names = new Map(this.players.listAll().map(p => [p.id, p.name]));
+    const names = new Map(this.players.labelled().map(p => [p.id, p.name]));
     return this.players
       .listBizumNames()
       .map(entry => ({

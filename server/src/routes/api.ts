@@ -112,13 +112,13 @@ api.get(
 
 api.get(
   '/seasons/:id/players',
-  route((req, res) => res.json(players.list(id(req.params.id))))
+  route((req, res) => res.json(players.listLabelled(id(req.params.id))))
 );
 
 /** Every known player, enrolled in any season or not: what a name can be linked to. */
 api.get(
   '/players',
-  route((_req, res) => res.json(players.listAll()))
+  route((_req, res) => res.json(players.labelled()))
 );
 
 api.post(
@@ -412,14 +412,22 @@ api.post(
   })
 );
 
-/** Corrects a wrong identification: in this game, `to` takes the place of `from` everywhere. */
+/**
+ * Corrects a wrong identification: in this game, `to` (or a new guest, `newGuest`, brought by
+ * `hostId`) takes the place of `from` everywhere.
+ */
 api.post(
   '/games/:gameId/replace-player',
   route((req, res) => {
     gamePlayerReplacement.replace(
       id(req.params.gameId),
       id(req.body?.from),
-      id(req.body?.to)
+      req.body?.newGuest !== undefined
+        ? {
+            name: String(req.body.newGuest.name ?? ''),
+            hostId: id(req.body.newGuest.hostId),
+          }
+        : { playerId: id(req.body?.to) }
     );
     res.json({ ok: true });
   })

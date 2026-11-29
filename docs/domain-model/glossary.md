@@ -102,8 +102,29 @@ paréntesis, quien lo trae. La primera vez se registra como jugador normal, con 
 vínculo a quien lo presentó. En cada partido su anfitrión es el del paréntesis; si
 la línea no lo trae, su **anfitrión habitual**, y si no tiene, quien lo presentó.
 Sin ninguno, la línea queda sin resolver hasta que el organizador dice quién lo
-trae (o lo hace fijo). Junto a su nombre se muestra siempre «de David» en la
-lista, la convocatoria y los equipos.
+trae (o lo hace fijo). Junto a su nombre se muestra siempre quien lo trae en ese
+partido, entre paréntesis (`Adri #1 (David)`), en la lista, la convocatoria y los
+equipos.
+
+## Nombre de un invitado
+
+Un invitado del que solo se sabe el nombre de pila se guarda con un número,
+`Miguel #2`, para que no se confunda con un fijo `Miguel` ni con otro invitado
+`Miguel`. El número solo dice **cuál** es: quién lo trae lo dice el paréntesis de
+cada partido, nunca el nombre, porque un invitado puede venir un día con David y
+otro con Ana. Al registrar un invitado el sistema le da el siguiente número libre de
+ese nombre; el fijo `Miguel` no cambia. Cuando el organizador sepa más, lo renombra
+(`Miguel García`) y el número desaparece.
+
+Una línea `Miguel (Ana)` es el invitado `Miguel #n` que Ana suele traer (o presentó);
+si no hay uno solo, la línea queda sin resolver y se ofrecen únicamente los
+invitados (nunca el fijo), o se registra uno nuevo. `Miguel #2 (Ana)` dice cuál.
+
+**Dónde se muestra.** En un partido: `Miguel #2 (Ana)`, con quien lo trae ese día.
+Fuera de un partido (deudas, pagos, clasificación, informe, listas de elegir
+jugador, tabla de jugadores): `Miguel #2 · de David`, con su primer anfitrión
+habitual (nada si no tiene). Ninguna vista muestra a un invitado numerado solo por
+su nombre.
 
 ## Anfitrión habitual
 

@@ -1,5 +1,8 @@
 import type Database from 'better-sqlite3';
+import { PlayerLabelSql } from './player-label-sql.js';
 import type { PlayerGameStat } from './player-game-stat.js';
+
+const LABEL = new PlayerLabelSql();
 
 export type PaymentValue =
   | {
@@ -35,7 +38,7 @@ export class PaymentStat implements PlayerGameStat {
     const owed = this.conn
       .prepare(
         `SELECT d.game_id AS gameId, d.amount_cents AS amountCents,
-                d.holder_player_id AS holderId, h.name AS holderName
+                d.holder_player_id AS holderId, ${LABEL.full('h')} AS holderName
            FROM share_debts d JOIN players h ON h.id = d.holder_player_id
           WHERE d.beneficiary_player_id = ?`
       )
@@ -50,7 +53,7 @@ export class PaymentStat implements PlayerGameStat {
     const paid = this.conn
       .prepare(
         `SELECT p.game_id AS gameId, p.amount_cents AS amountCents,
-                p.payer_player_id AS payerId, q.name AS payerName,
+                p.payer_player_id AS payerId, ${LABEL.full('q')} AS payerName,
                 p.holder_player_id AS holderId, p.paid_on AS paidOn
            FROM payments p JOIN players q ON q.id = p.payer_player_id
           WHERE p.beneficiary_player_id = ?`

@@ -136,14 +136,28 @@ jugado pero con 0 partidos pagados.
 Si un nombre se identificó mal, en cualquier momento de la vida del partido (con
 la lista abierta, con convocatoria, jugado con pagos hechos o cancelado), el
 organizador usa «Cambiar un jugador…» del menú del partido: todo lo que ese partido
-guardó a nombre de uno (apuntado, lista, convocatoria, puntos, deudas y pagos, con
-su importe, fecha y método) pasa al otro. Los demás partidos y los dos jugadores
-no cambian. Con convocatoria creada, esta conserva los puntos y el orden con que
-se calculó: se crea de nuevo para recalcular las plazas. Se rechaza, sin cambiar nada, si el sustituto ya está en el partido.
-La línea guardada de la lista queda vinculada al sustituto, y este recibe el papel
-y el anfitrión que le corresponden por el sitio que ocupa. El titular de las deudas
-y pagos pasa al sustituto tal cual: si debe responder otro (su anfitrión), se pasa
-la deuda como siempre.
+guardó a nombre de uno (apuntado, lista, convocatoria, puntos y deudas) pasa al otro.
+Los demás partidos y los dos jugadores no cambian. **Los pagos que nombran al
+sustituido** (como titular, beneficiario o pagador) **se deshacen** antes: un pago
+hecho, o un Bizum emparejado, a nombre de quien no era no vale para el verdadero (así
+suele descubrirse el error: llega un Bizum de alguien que no está en la lista). Cada
+pago vuelve a ser la deuda que saldaba, que pasa al sustituto, y el Bizum queda
+pendiente de nuevo. En la convocatoria, el sustituto muestra sus propios puntos (0 si es
+un invitado), no los del sustituido; conserva el orden con que se calculó: se crea de
+nuevo para recalcular las plazas. Se rechaza, sin cambiar nada, si el sustituto ya está
+en el partido. La línea guardada de la lista queda vinculada al sustituto, y este recibe
+el papel y el anfitrión que le corresponden por el sitio que ocupa. El titular de las
+deudas pasa al sustituto tal cual: si debe responder otro (su anfitrión), se pasa la
+deuda como siempre.
+
+Lo habitual es que el jugador real sea el invitado de alguien y no esté en la base de
+datos: en el mismo diálogo se marca «Es un invitado nuevo» y se escribe su nombre y
+quién lo trae. Se da de alta como jugador con el siguiente número libre de ese nombre
+(`Miguel #1`; ver «Nombre de un invitado» en el glosario), sin temporada ni
+antigüedad y presentado por su anfitrión; la línea guardada pasa a
+`Miguel #1 (Anfitrión)` y ocupa en el partido el lugar de un invitado de ese
+anfitrión. Un nombre que ya tiene un fijo no es problema: el fijo no cambia. Se
+rechaza si el jugador sustituido trae invitados en el partido.
 
 ## Pago después de jugar
 

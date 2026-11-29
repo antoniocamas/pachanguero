@@ -18,7 +18,7 @@ export function PlayerEditor({
   onDelete,
 }: {
   player: Pick<DirectoryRow, 'id' | 'name' | 'introducedBy' | 'aliases'>;
-  everyone: Pick<DirectoryRow, 'id' | 'name'>[];
+  everyone: Pick<DirectoryRow, 'id' | 'name' | 'label'>[];
   /** Seasons of seniority this season; null when not enrolled. */
   seasons: number | null;
   onRename: (name: string, keepOldAsAlias: boolean) => Promise<boolean>;
@@ -31,6 +31,7 @@ export function PlayerEditor({
   /** Deletes this player, created by mistake; the server refuses one with a history. */
   onDelete: () => void;
 }) {
+  const label = everyone.find(p => p.id === player.id)?.label ?? player.name;
   const [name, setName] = useState(player.name);
   const [keepOld, setKeepOld] = useState(true);
   const [alias, setAlias] = useState('');
@@ -44,18 +45,23 @@ export function PlayerEditor({
           value={name}
           onChange={e => setName(e.target.value)}
         />
-        <label className="muted">
-          <input
-            type="checkbox"
-            checked={keepOld}
-            onChange={e => setKeepOld(e.target.checked)}
-          />{' '}
-          guardar el anterior como apodo
-        </label>
+        {!/ #\d+$/.test(player.name) && (
+          <label className="muted">
+            <input
+              type="checkbox"
+              checked={keepOld}
+              onChange={e => setKeepOld(e.target.checked)}
+            />{' '}
+            guardar el anterior como apodo
+          </label>
+        )}
         <button
           className="btn primary"
           disabled={!name.trim() || name.trim() === player.name}
-          onClick={() => onRename(name.trim(), keepOld)}
+          onClick={() =>
+            // A stand-in name like "Miguel #2" is never worth keeping as a nickname.
+            onRename(name.trim(), keepOld && !/ #\d+$/.test(player.name))
+          }
         >
           Cambiar nombre
         </button>
@@ -115,7 +121,7 @@ export function PlayerEditor({
             .filter(p => p.id !== player.id)
             .map(p => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {p.label}
               </option>
             ))}
         </select>
@@ -146,7 +152,7 @@ export function PlayerEditor({
             .filter(p => p.id !== player.id)
             .map(p => (
               <option key={p.id} value={p.id}>
-                {p.name}
+                {p.label}
               </option>
             ))}
         </select>
@@ -158,7 +164,7 @@ export function PlayerEditor({
             if (
               other &&
               window.confirm(
-                `¿Fundir a ${other.name} en ${player.name}? Sus partidos, pagos y apodos pasan a ${player.name}, y ${other.name} deja de existir como jugador.`
+                `¿Fundir a ${other.label} en ${label}? Sus partidos, pagos y apodos pasan a ${label}, y ${other.label} deja de existir como jugador.`
               )
             ) {
               onMerge(other.id);
@@ -174,7 +180,7 @@ export function PlayerEditor({
           onClick={() => {
             if (
               window.confirm(
-                `¿Borrar a ${player.name}? Solo se puede si nunca ha estado en una lista, un partido, una deuda o un pago y no tiene usuario.`
+                `¿Borrar a ${label}? Solo se puede si nunca ha estado en una lista, un partido, una deuda o un pago y no tiene usuario.`
               )
             )
               onDelete();

@@ -208,13 +208,13 @@ describe('candidate list requirements', () => {
       // Then the stored player is named "Adri", never "Adri (David)", with a
       // pointer to David, and is an ordinary candidate for this game
       const adri = players.listAll().find(p => p.name.startsWith('Adri'))!;
-      expect(adri.name).toBe('Adri');
+      expect(adri.name).toBe('Adri #1');
       expect(
         conn
           .prepare('SELECT introduced_by FROM players WHERE id = ?')
           .get(adri.id)
       ).toEqual({ introduced_by: david });
-      expect(signedUp()).toEqual(['Adri']);
+      expect(signedUp()).toEqual(['Adri #1']);
       expect(guests.list(gameId)).toEqual([
         { position: 1, player_id: adri.id, host_player_id: david },
       ]);
@@ -343,7 +343,7 @@ describe('candidate list requirements', () => {
       );
       expect(playing).toHaveLength(14);
       expect(playingNames).toEqual(
-        expect.arrayContaining(['Adri', '+1 #12', 'Juan'])
+        expect.arrayContaining(['Adri #1', '+1 #12', 'Juan #1'])
       );
       expect(playingNames).not.toContain('Rubén');
       expect(playingNames.filter(n => n?.startsWith('R'))).toHaveLength(11);

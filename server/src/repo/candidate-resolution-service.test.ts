@@ -608,6 +608,32 @@ describe('CandidateResolutionService', () => {
       expect(unresolvedOf(service.preview(gameId, L('Guti')))).toEqual([]);
     });
 
+    it('reads Miguel (Ana) as the Miguel guest Ana brings, never the fijo Miguel', () => {
+      enrol('Miguel');
+      const ana = enrol('Ana');
+      const david = enrol('David');
+      const one = players.register('Miguel #1', david);
+      const two = players.register('Miguel #2', ana);
+      const [row] = service.preview(gameId, [], '1 Miguel (Ana)');
+      expect(row).toMatchObject({
+        status: 'matched',
+        candidate: { name: 'Miguel #2', hostPlayerId: ana, guest: 'named' },
+      });
+      expect(one.id).not.toBe(two.id);
+    });
+
+    it('leaves Miguel (Ana) to the organiser when no Miguel guest is Ana’s, offering only guests', () => {
+      enrol('Miguel');
+      const ana = enrol('Ana');
+      const david = enrol('David');
+      const one = players.register('Miguel #1', david);
+      const [entry] = unresolvedOf(
+        service.preview(gameId, [], '1 Ana\n2 Miguel (Ana)')
+      );
+      expect(entry!.candidates.map(c => c.id)).toEqual([one.id]);
+      expect(ana).toBeDefined();
+    });
+
     it("registers a first-time named guest, who is that host's guest on the line that registered them", () => {
       enrol('Ana');
       const david = enrol('David');
@@ -629,10 +655,10 @@ describe('CandidateResolutionService', () => {
       expect(rows[1]).toMatchObject({
         status: 'matched',
         introduced: true,
-        candidate: { name: 'Adri', hostPlayerId: david, guest: 'named' },
+        candidate: { name: 'Adri #1', hostPlayerId: david, guest: 'named' },
       });
-      expect(signedUp()).toEqual(['Adri', 'Ana']);
-      const adri = players.listAll().find(p => p.name === 'Adri')!;
+      expect(signedUp()).toEqual(['Adri #1', 'Ana']);
+      const adri = players.listAll().find(p => p.name === 'Adri #1')!;
       expect(guests.list(gameId)).toEqual([
         { position: 2, player_id: adri.id, host_player_id: david },
       ]);

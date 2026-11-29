@@ -34,6 +34,8 @@ export type SeasonRole = 'fijo' | 'invitado';
 export interface DirectoryRow {
   id: number;
   name: string;
+  /** What to show: the name, a numbered guest with who usually brings them. */
+  label: string;
   aliases: string[];
   introducedBy: number | null;
   role: SeasonRole;
@@ -821,10 +823,16 @@ export const api = {
       { method: 'POST', body: body({ share, payerPlayerId }) }
     ),
   /** Corrects a wrong identification: in this game `to` takes the place of `from` everywhere. */
-  replacePlayer: (gameId: number, from: number, to: number) =>
+  replacePlayer: (
+    gameId: number,
+    from: number,
+    to: number | { name: string; hostId: number }
+  ) =>
     call<{ ok: true }>(`/games/${gameId}/replace-player`, {
       method: 'POST',
-      body: body({ from, to }),
+      body: body(
+        typeof to === 'number' ? { from, to } : { from, newGuest: to }
+      ),
     }),
   paymentDetail: (paymentId: number) =>
     call<PaymentDetail>(`/payments/${paymentId}/bizum`),

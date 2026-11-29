@@ -1,5 +1,6 @@
 import type Database from 'better-sqlite3';
 import { SeniorityAdvisor } from '../domain/seniority-advisor.js';
+import { PlayerLabelSql } from './player-label-sql.js';
 
 export interface PlayerRow {
   id: number;
@@ -16,6 +17,7 @@ export interface RegisteredPlayer {
 
 export class PlayerRepository {
   private readonly advisor = new SeniorityAdvisor();
+  private readonly label = new PlayerLabelSql();
 
   constructor(private readonly conn: Database.Database) {}
 
@@ -27,6 +29,41 @@ export class PlayerRepository {
   }
 
   /** Every name the bank shows for a player, as stored: a player may have several. */
+  /**
+   * Every known player under the name a view outside a game shows (a guest with a number also
+   * says who usually brings them). For display only: matching a pasted name uses `listAll`.
+   */
+  labelled(): { id: number; name: string }[] {
+    return this.conn
+      .prepare(
+        `SELECT p.id, ${this.label.full('p')} AS name FROM players p
+          ORDER BY p.name COLLATE NOCASE`
+      )
+      .all() as { id: number; name: string }[];
+  }
+
+  /** A season's players under the name a view outside a game shows, with their seniority. */
+  listLabelled(seasonId: number): PlayerRow[] {
+    return this.conn
+      .prepare(
+        `SELECT p.id, ${this.label.full('p')} AS name, sp.seasons
+           FROM season_players sp JOIN players p ON p.id = sp.player_id
+          WHERE sp.season_id = ?
+          ORDER BY p.name COLLATE NOCASE`
+      )
+      .all(seasonId) as PlayerRow[];
+  }
+
+  /** The name a view outside a game shows for one player. */
+  labelOf(playerId: number): string | undefined {
+    const row = this.conn
+      .prepare(
+        `SELECT ${this.label.full('p')} AS name FROM players p WHERE p.id = ?`
+      )
+      .get(playerId) as { name: string } | undefined;
+    return row?.name;
+  }
+
   listBizumNames(): { playerId: number; bizumName: string }[] {
     return this.conn
       .prepare(

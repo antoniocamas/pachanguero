@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { canReplace, replacementChoices } from './replacePlayer';
+import {
+  canReplace,
+  canReplaceWithGuest,
+  replacementChoices,
+} from './replacePlayer';
 
 const ana = { id: 1, name: 'Ana' };
 const bea = { id: 2, name: 'Bea' };
@@ -40,5 +44,18 @@ describe('canReplace', () => {
 
   it('accepts two different players', () => {
     expect(canReplace(1, 3)).toBe(true);
+  });
+});
+
+describe('canReplaceWithGuest', () => {
+  it('needs the replaced player, a name and a host', () => {
+    expect(canReplaceWithGuest(1, 'Primo', 2)).toBe(true);
+    expect(canReplaceWithGuest('', 'Primo', 2)).toBe(false);
+    expect(canReplaceWithGuest(1, '  ', 2)).toBe(false);
+    expect(canReplaceWithGuest(1, 'Primo', '')).toBe(false);
+  });
+
+  it('does not let the replaced player bring their own replacement', () => {
+    expect(canReplaceWithGuest(1, 'Primo', 1)).toBe(false);
   });
 });

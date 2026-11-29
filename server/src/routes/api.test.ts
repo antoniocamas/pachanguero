@@ -963,7 +963,7 @@ describe('API', () => {
         debts: { beneficiary_player_id: number }[];
       };
 
-    it('changes the player in a played game with a payment, and the game screen shows it', async () => {
+    it('changes the player in a played game and undoes their payment, and the game screen shows it', async () => {
       await send('POST', `/games/${gameId}/convocatoria`);
       await send('POST', `/games/${gameId}/convocatoria/confirm`);
       await send('POST', `/games/${gameId}/state`, { action: 'play' });
@@ -980,7 +980,9 @@ describe('API', () => {
       const after = await detail();
       expect(after.participations.map(p => p.player_id)).toContain(real);
       expect(after.participations.map(p => p.player_id)).not.toContain(taken);
-      expect(after.payments.map(p => p.beneficiary_player_id)).toEqual([real]);
+      // The payment was made for the wrong player: it is undone, a debt of the replacement.
+      expect(after.payments).toEqual([]);
+      expect(after.debts.map(d => d.beneficiary_player_id)).toContain(real);
       expect(after.debts.map(d => d.beneficiary_player_id)).not.toContain(
         taken
       );
@@ -1061,6 +1063,21 @@ describe('API', () => {
       expect(after.participations.map(p => p.player_id).sort()).toEqual(
         [ana, taken].sort()
       );
+    });
+
+    it('replaces a player by a new guest of a host', async () => {
+      const res = await replace({
+        from: taken,
+        newGuest: { name: `Invitado${gameId}`, hostId: ana },
+      });
+      expect(res.status).toBe(200);
+      const created = players
+        .listAll()
+        .find(p => p.name === `Invitado${gameId} #1`);
+      expect(created).toBeDefined();
+      const after = await detail();
+      expect(after.participations.map(p => p.player_id)).toContain(created!.id);
+      expect(after.participations.map(p => p.player_id)).not.toContain(taken);
     });
 
     it('refuses an unknown game', async () => {

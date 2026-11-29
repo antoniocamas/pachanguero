@@ -46,7 +46,7 @@ export function PlayersSection({
           <button className="btn" onClick={() => setOpen(null)}>
             ← Jugones
           </button>{' '}
-          {chosen.name}
+          {chosen.label}
         </h2>
         {directory.error && <div className="err">{directory.error}</div>}
         <PlayerEditor

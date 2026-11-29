@@ -3,6 +3,7 @@ import type { MemberKey } from '../domain/types.js';
 import type { ConvocatoriaEditService } from './convocatoria-edit-service.js';
 import type { GameLifecycleService } from './game-lifecycle-service.js';
 import type Database from 'better-sqlite3';
+import { GuestNaming } from '../domain/guest-naming.js';
 import type { NameMatch, NameMatcher } from '../domain/name-matcher.js';
 import type {
   CandidateLineParser,
@@ -104,6 +105,8 @@ interface ReadLine {
  * settles it with `resolve`. Only `save` touches sign-ups and guests.
  */
 export class CandidateResolutionService {
+  private readonly naming = new GuestNaming();
+
   private readonly calendar = new LocalCalendar();
   private readonly classifier = new GuestClassifier();
   private readonly lines: LineResolver;
@@ -313,7 +316,7 @@ export class CandidateResolutionService {
       const line = this.parser.parse(text, position);
       const outcome = this.withoutImpostors(
         this.asGuest(
-          this.resolveLine(line, matcher, names, links),
+          this.resolveLine(line, matcher, names, context, links),
           context,
           names,
           introduced,
@@ -403,6 +406,7 @@ export class CandidateResolutionService {
     line: ParsedLine,
     matcher: NameMatcher,
     names: Map<number, string>,
+    context: GuestContext,
     links?: CandidateLinks
   ): { line: ResolvedLine } | { entry: UnresolvedEntry } {
     const read = (spelled: string, chosen?: number): NameMatch =>
@@ -411,7 +415,14 @@ export class CandidateResolutionService {
         : matcher.match(spelled);
     let playerId: number | null = null;
     if (line.kind !== 'plusOne') {
-      const name = read(line.name, links?.name);
+      const peeked =
+        line.kind === 'hostAnnotated' && links?.name === undefined
+          ? read(line.hostName, links?.host)
+          : null;
+      const name =
+        peeked?.outcome === 'matched'
+          ? this.guestNamed(line.name, peeked.playerId, names, context, read)
+          : read(line.name, links?.name);
       if (name.outcome !== 'matched') {
         return { entry: this.lines.unresolved(line, 'name', name, names) };
       }
@@ -433,6 +444,38 @@ export class CandidateResolutionService {
       return { line: { line, playerId, hostPlayerId, guest } };
     }
     return { line: { line, playerId, hostPlayerId } };
+  }
+
+  /**
+   * Who `Miguel (David)` is. When guests with that first name exist (`Miguel #1`, `Miguel #2`),
+   * the one David usually brings; with none of them his, or several, the organiser chooses among
+   * them (or registers a new one), and the fijo Miguel is never offered. With no such guest the
+   * name is read as any other.
+   */
+  private guestNamed(
+    spelled: string,
+    hostId: number,
+    names: Map<number, string>,
+    context: GuestContext,
+    read: (spelled: string, chosen?: number) => NameMatch
+  ): NameMatch {
+    const written = this.naming.baseOf(spelled);
+    const guests = [...names]
+      .filter(
+        ([, name]) =>
+          this.naming.isNumbered(name) &&
+          this.naming.same(this.naming.baseOf(name), written)
+      )
+      .map(([id]) => id);
+    if (guests.length === 0 || this.naming.isNumbered(spelled))
+      return read(spelled);
+    const usual = guests.filter(
+      id =>
+        context.usualHosts(id).includes(hostId) ||
+        context.introducedBy(id) === hostId
+    );
+    if (usual.length === 1) return { outcome: 'matched', playerId: usual[0]! };
+    return { outcome: 'ambiguous', playerIds: guests };
   }
 
   /**

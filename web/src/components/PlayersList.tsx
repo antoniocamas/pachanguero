@@ -7,13 +7,15 @@ export function PlayersList({
   rows,
   onOpen,
 }: {
-  rows: Pick<DirectoryRow, 'id' | 'name' | 'aliases'>[];
+  rows: Pick<DirectoryRow, 'id' | 'name' | 'label' | 'aliases'>[];
   onOpen: (playerId: number) => void;
 }) {
   const [search, setSearch] = useState('');
   const wanted = fold(search.trim());
   const shown = rows.filter(
-    p => !wanted || [p.name, ...p.aliases].some(n => fold(n).includes(wanted))
+    p =>
+      !wanted ||
+      [p.label, p.name, ...p.aliases].some(n => fold(n).includes(wanted))
   );
   return (
     <>
@@ -29,7 +31,7 @@ export function PlayersList({
       {shown.length === 0 && <div className="empty">Nadie coincide.</div>}
       {shown.map(p => (
         <div key={p.id} className="row">
-          <span className="name">{p.name}</span>
+          <span className="name">{p.label}</span>
           {p.aliases.length > 0 && (
             <span className="muted">{p.aliases.join(', ')}</span>
           )}

@@ -55,7 +55,7 @@ export class PaymentDetailService {
         ...this.line(payment),
         paidOn: payment.paid_on,
         method: payment.method,
-        payerName: this.players.nameOf(payment.payer_player_id) ?? '',
+        payerName: this.players.labelOf(payment.payer_player_id) ?? '',
       },
     };
     const stored =
@@ -91,7 +91,7 @@ export class PaymentDetailService {
       beneficiaryName:
         payment.beneficiary_player_id === null
           ? null
-          : (this.players.nameOf(payment.beneficiary_player_id) ?? null),
+          : (this.players.labelOf(payment.beneficiary_player_id) ?? null),
       amountCents: payment.amount_cents,
     };
   }

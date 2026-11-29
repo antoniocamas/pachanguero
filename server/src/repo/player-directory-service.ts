@@ -20,6 +20,8 @@ import type { UserRepository } from './user-repository.js';
 export interface DirectoryRow {
   id: number;
   name: string;
+  /** The name with a guest’s usual host, for display; `name` is what the editor changes. */
+  label: string;
   aliases: string[];
   introducedBy: number | null;
   role: SeasonRole;
@@ -82,6 +84,7 @@ export class PlayerDirectoryService {
     const owed = this.debts.totalsByHolder(seasonId);
     const activity = this.activity.bySeason(seasonId);
     const created = this.activity.createdOn();
+    const labels = new Map(this.players.labelled().map(p => [p.id, p.name]));
     return this.players.listDetailed().map(p => {
       const contact: Contact = contacts.get(p.id) ?? {
         emails: [],
@@ -91,6 +94,7 @@ export class PlayerDirectoryService {
       return {
         id: p.id,
         name: p.name,
+        label: labels.get(p.id) ?? p.name,
         aliases: aliases.filter(a => a.playerId === p.id).map(a => a.alias),
         introducedBy: p.introducedBy,
         role: context.roleOf(p.id),

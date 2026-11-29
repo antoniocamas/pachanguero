@@ -529,11 +529,13 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     const backend = new Backend(request);
     const game = await backend.game(3, () => []);
     const [ana, dani, luis] = game.names;
-    const marta = `${ana}m`;
+    const typed = `${ana}m`;
+    // A guest the organiser does not know is stored with a number.
+    const marta = `${typed} #1`;
     await openGame(page, game.gameId);
     await page
       .getByLabel('Añadir jugadores')
-      .fill(`${ana}\n${marta} (${ana})\n${dani}\n${dani} +1\n${luis}`);
+      .fill(`${ana}\n${typed} (${ana})\n${dani}\n${dani} +1\n${luis}`);
     await page.getByRole('button', { name: 'Añadir a la lista' }).click();
     const unresolved = page.getByTestId('unresolved-line');
     await unresolved
@@ -625,7 +627,7 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     await expect(debt).toContainText('16 €');
   });
 
-  test('a player taken for someone else is changed in the played game, with their payment', async ({
+  test('a player taken for someone else is changed in the played game, and their payment is undone', async ({
     page,
     request,
   }) => {
@@ -647,8 +649,36 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
 
     await expect(row(page, taken)).toHaveCount(0);
-    await expect(row(page, real)).toContainText('Pagado 4 €');
-    await expect(page.getByTestId('counter-deuda')).toContainText('8 €');
+    // The payment was made for the wrong player: it is undone and the debt is the real one's.
+    await expect(row(page, real)).not.toContainText('Pagado');
+    await expect(
+      row(page, real).getByRole('button', { name: 'Pagar 4 €' })
+    ).toBeVisible();
+    await expect(page.getByTestId('counter-deuda')).toContainText('12 €');
+  });
+
+  test('replaces a player by a new guest, numbered, with the host in brackets', async ({
+    page,
+    request,
+  }) => {
+    const backend = new Backend(request);
+    const game = await backend.game(4, names => names.slice(0, 3));
+    const [taken, host] = game.names;
+    await backend.play(game.gameId);
+    await openGame(page, game.gameId);
+
+    await fromMenu(page, 'Cambiar un jugador…');
+    await page
+      .getByLabel('Jugador mal identificado')
+      .selectOption({ label: taken });
+    await page.getByLabel('Es un invitado nuevo').check();
+    await page.getByLabel('Nombre del invitado').fill('Miguel');
+    await page.getByLabel('Quién lo trae').selectOption({ label: host });
+    page.once('dialog', dialog => void dialog.accept());
+    await page.getByRole('button', { name: 'Cambiar', exact: true }).click();
+
+    await expect(row(page, taken)).toHaveCount(0);
+    await expect(row(page, 'Miguel #1')).toContainText(`(${host})`);
   });
 
   test('declining the confirmation changes nothing, and the choices exclude who is already in the game', async ({
@@ -707,7 +737,7 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
 
     await expect(row(page, g.ana)).toHaveCount(0);
     await expect(row(page, g.marta).getByTestId('guest-tag')).toHaveText(
-      `de ${zed}`
+      `(${zed})`
     );
     await expect(
       row(page, zed).getByRole('button', { name: 'Pagar 8 €' })
@@ -742,7 +772,7 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
   }) => {
     const g = await played(page, request);
     await expect(row(page, g.marta).getByTestId('guest-tag')).toHaveText(
-      `de ${g.ana}`
+      `(${g.ana})`
     );
 
     const backend = new Backend(request);
@@ -751,7 +781,7 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     await openGame(page, next.gameId);
 
     await expect(row(page, g.marta).getByTestId('guest-tag')).toHaveText(
-      `de ${g.ana}`
+      `(${g.ana})`
     );
     await expect(row(page, g.marta)).toContainText(`Deuda de ${g.ana}`);
   });
@@ -814,7 +844,7 @@ test.describe('a played game with a host, a plus-one and a named guest', () => {
     ).toHaveCount(0);
     await unknown
       .getByLabel('Quién es Nadie Conocido')
-      .selectOption({ label: g.marta });
+      .selectOption({ label: `${g.marta} · de ${g.ana}` });
     await unknown.getByRole('button', { name: 'Es este', exact: true }).click();
 
     await expect(unknown).toHaveCount(0);

@@ -1,8 +1,11 @@
 import type Database from 'better-sqlite3';
+import { PlayerLabelSql } from './player-label-sql.js';
 import type { PaymentMethod } from '../domain/payment-method.js';
 import type { MemberKey } from '../domain/types.js';
 import { ShareKey } from '../domain/share-key.js';
 import { ShareRowMember, type ShareRow } from './share-rows.js';
+
+const LABEL = new PlayerLabelSql();
 
 export interface PaymentRow extends ShareRow {
   id: number;
@@ -110,7 +113,7 @@ export class PaymentRepository {
       .prepare(
         `SELECT p.game_id AS gameId, g.played_on AS playedOn, g.label AS gameLabel,
                 p.holder_player_id AS holderId, p.payer_player_id AS payerId,
-                q.name AS payerName, p.beneficiary_player_id AS beneficiaryId,
+                ${LABEL.full('q')} AS payerName, p.beneficiary_player_id AS beneficiaryId,
                 p.amount_cents AS amountCents, p.paid_on AS paidOn,
                 p.method AS method
            FROM payments p

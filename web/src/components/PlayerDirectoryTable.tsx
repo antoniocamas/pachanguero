@@ -48,7 +48,7 @@ export function PlayerDirectoryTable({
     sort: { column: 'name', direction: 'asc' },
   });
   const [filtering, setFiltering] = useState(false);
-  const names = useMemo(() => new Map(rows.map(r => [r.id, r.name])), [rows]);
+  const names = useMemo(() => new Map(rows.map(r => [r.id, r.label])), [rows]);
   const columns = shownColumns(chosen);
   const shown = useMemo(
     () => queryRows(rows, query, names),
@@ -177,7 +177,7 @@ export function PlayerDirectoryTable({
                           onOpen(r.id);
                         }}
                       >
-                        {r.name}
+                        {r.label}
                       </button>
                     ) : c.id === 'role' ? (
                       <span

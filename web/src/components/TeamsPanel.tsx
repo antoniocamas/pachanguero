@@ -18,7 +18,7 @@ const names = (
     .filter(m => m.team === team)
     .map(m =>
       guestOf.has(m.playerId)
-        ? `${m.name} (de ${guestOf.get(m.playerId)})`
+        ? `${m.name} (${guestOf.get(m.playerId)})`
         : m.name
     );
 

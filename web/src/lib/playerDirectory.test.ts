@@ -15,6 +15,7 @@ import {
 const row = (over: Partial<DirectoryRow>): DirectoryRow => ({
   id: 1,
   name: 'Ana',
+  label: over.name ?? 'Ana',
   aliases: [],
   introducedBy: null,
   role: 'fijo',
@@ -31,6 +32,11 @@ const row = (over: Partial<DirectoryRow>): DirectoryRow => ({
   owedCents: 0,
   createdOn: '2025-09-01',
   ...over,
+});
+
+it('shows a guest under their label, not their bare name', () => {
+  const guest = row({ name: 'Miguel #2', label: 'Miguel #2 · de David' });
+  expect(cellText(guest, 'name', new Map())).toBe('Miguel #2 · de David');
 });
 
 const ana = row({ id: 1, name: 'Ana', played: 5, owedCents: 400 });

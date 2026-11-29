@@ -95,6 +95,8 @@ export class LineResolver {
     match: NameMatch,
     names: Map<number, string>
   ): UnresolvedEntry {
+    // The organiser chooses among them: a guest shows with who usually brings them.
+    const labels = new Map(this.players.labelled().map(p => [p.id, p.name]));
     const ids =
       match.outcome === 'matched'
         ? [match.playerId]
@@ -110,7 +112,10 @@ export class LineResolver {
           : match.outcome === 'ambiguous'
             ? 'ambiguous'
             : 'collision',
-      candidates: ids.map(id => ({ id, name: names.get(id) ?? '' })),
+      candidates: ids.map(id => ({
+        id,
+        name: labels.get(id) ?? names.get(id) ?? '',
+      })),
     };
   }
 }

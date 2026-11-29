@@ -64,6 +64,7 @@ export class StandingsService {
     const history = this.exclusions.historyFor(seasonId, upToGameId);
     const paidBy = new Map(paid.map(r => [r.player_id, r]));
 
+    const labels = new Map(this.players.labelled().map(p => [p.id, p.name]));
     return players
       .map(p => {
         const stats = paidBy.get(p.id);
@@ -75,7 +76,7 @@ export class StandingsService {
         });
         return {
           playerId: p.id,
-          name: p.name,
+          name: labels.get(p.id) ?? p.name,
           seasons: p.seasons,
           paidGames: stats?.paid_games ?? 0,
           exclusions: excl,

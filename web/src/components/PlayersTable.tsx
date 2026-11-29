@@ -145,7 +145,7 @@ const cell = (
           {row.name}
           {row.guestOf && (
             <span className="tag guest" data-testid="guest-tag">
-              de {row.guestOf}
+              ({row.guestOf})
             </span>
           )}
           {row.labels.map(l => (
