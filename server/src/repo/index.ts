@@ -267,6 +267,8 @@ export const gamePlayerReplacement = new GamePlayerReplacementService(
   paymentRepository,
   shareSettler,
   standingsService,
+  debtRepository,
+  new BizumReevaluationEffect(bizumHandling, bizumResolution),
   db()
 );
 

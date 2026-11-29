@@ -146,9 +146,10 @@ pendiente de nuevo. En la convocatoria, el sustituto muestra sus propios puntos 
 un invitado), no los del sustituido; conserva el orden con que se calculó: se crea de
 nuevo para recalcular las plazas. Se rechaza, sin cambiar nada, si el sustituto ya está
 en el partido. La línea guardada de la lista queda vinculada al sustituto, y este recibe
-el papel y el anfitrión que le corresponden por el sitio que ocupa. El titular de las
-deudas pasa al sustituto tal cual: si debe responder otro (su anfitrión), se pasa la
-deuda como siempre.
+el papel y el anfitrión que le corresponden por el sitio que ocupa. La deuda del
+sustituto la paga quien lo trae en este partido (su anfitrión; él mismo si no lo trae
+nadie), no quien respondía por el sustituido; y los Bizums en espera de la temporada se
+juzgan de nuevo, de modo que el del anfitrión ya puede pagar la cuota del sustituto.
 
 Lo habitual es que el jugador real sea el invitado de alguien y no esté en la base de
 datos: en el mismo diálogo se marca «Es un invitado nuevo» y se escribe su nombre y

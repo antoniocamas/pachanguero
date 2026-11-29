@@ -2,6 +2,7 @@ import type Database from 'better-sqlite3';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { CandidateLineParser } from '../domain/candidate-line-parser.js';
 import { NameStripper } from '../domain/name-stripper.js';
+import { BizumReevaluationEffect } from './bizum-reevaluation-effect.js';
 import { CandidateLineRepository } from './candidate-line-repository.js';
 import { GamePlayerReplacementService } from './game-player-replacement-service.js';
 import { GameFlow } from './game-flow-test-support.js';
@@ -116,6 +117,8 @@ describe('GamePlayerReplacementService', () => {
       flow.payments,
       flow.settler,
       flow.standings,
+      flow.debts,
+      new BizumReevaluationEffect(flow.bizumHandling, flow.bizumResolution),
       conn
     );
     ana = enrol('Ana');
@@ -736,6 +739,29 @@ describe('GamePlayerReplacementService', () => {
       expect(flow.players.listDetailed().find(p => p.id === id)).toMatchObject({
         introducedBy: ana,
       });
+    });
+
+    it('makes the host answer for the guest’s share, so the host’s Bizum can pay it', () => {
+      richGame('played');
+      bringNew();
+      const id = flow.players.findByName('Primo de Ana #1')[0]!.id;
+      expect(
+        flow.debts.list(gameId).find(d => d.beneficiary_player_id === id)
+      ).toMatchObject({ holder_player_id: ana, amount_cents: 400 });
+    });
+
+    it('hands a guest’s share to the fijo who replaces them', () => {
+      richGame('played');
+      const solo = flow.players.add(flow.seasonId, 'Solo', 1).id;
+      conn
+        .prepare(
+          'UPDATE share_debts SET holder_player_id = ? WHERE beneficiary_player_id = ?'
+        )
+        .run(ana, miguel);
+      swap(gameId, miguel, solo);
+      expect(
+        flow.debts.list(gameId).find(d => d.beneficiary_player_id === solo)
+      ).toMatchObject({ holder_player_id: solo });
     });
 
     it('rewrites the list line as the host’s guest', () => {

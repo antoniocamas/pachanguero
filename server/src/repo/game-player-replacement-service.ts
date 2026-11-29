@@ -7,6 +7,8 @@ import type {
   CandidateLineRepository,
 } from './candidate-line-repository.js';
 import type { GuestCandidateRepository } from './guest-candidate-repository.js';
+import type { BizumReevaluationEffect } from './bizum-reevaluation-effect.js';
+import type { DebtRepository } from './debt-repository.js';
 import type { GameRepository } from './game-repository.js';
 import type { GuestRoleService } from './guest-role-service.js';
 import type { PaymentRepository } from './payment-repository.js';
@@ -57,6 +59,8 @@ export type Replacement =
  * enrolled in the game's season (their seniority is the organiser's to say, never guessed).
  * A new guest is registered with their host, is never enrolled, takes the place of the line that
  * named the replaced player (now written `Name (Host)`) and becomes the host's guest in the game.
+ * The replacement's share is then held by who brings them (the host, for a guest), and the
+ * waiting Bizums of the season are judged again, so the host's Bizum can pay it.
  */
 export class GamePlayerReplacementService {
   constructor(
@@ -71,6 +75,8 @@ export class GamePlayerReplacementService {
     private readonly payments: PaymentRepository,
     private readonly settler: ShareSettler,
     private readonly standings: StandingsService,
+    private readonly debts: DebtRepository,
+    private readonly bizums: BizumReevaluationEffect,
     private readonly conn: Database.Database
   ) {}
 
@@ -105,6 +111,8 @@ export class GamePlayerReplacementService {
         if ('name' in replacement)
           this.placeGuest(gameId, toId, replacement.hostId, lines);
         this.recordRole(game.season_id, gameId, toId);
+        this.rehold(gameId, toId);
+        this.bizums.apply(game);
       })();
     } catch (e) {
       if ((e as { code?: string }).code?.startsWith('SQLITE_CONSTRAINT')) {
@@ -294,6 +302,23 @@ export class GamePlayerReplacementService {
       player_id: guestId,
       host_player_id: hostId,
     });
+  }
+
+  /**
+   * Who answers for the replacement's share is who brings them in this game (themselves when
+   * nobody does), not who answered for the replaced player: a guest's share is the host's, so a
+   * waiting Bizum of the host can pay it.
+   */
+  private rehold(gameId: number, playerId: number): void {
+    const holder =
+      this.guestRows.list(gameId).find(g => g.player_id === playerId)
+        ?.host_player_id ?? playerId;
+    for (const debt of this.debts.list(gameId))
+      if (
+        debt.beneficiary_player_id === playerId &&
+        debt.holder_player_id !== holder
+      )
+        this.debts.setHolder(debt.id, holder);
   }
 
   /** The replacement gets the role a saved list would give them in the season, and the host. */
